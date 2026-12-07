@@ -1344,7 +1344,7 @@ ${fullscreenSnippet}
 
     function generateBuildGradle(cfg) {
       return `plugins {
-    id 'com.android.application'
+    id 'com.android.application' version '8.5.2'
 }
 
 android {
@@ -1360,6 +1360,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            minifyEnabled false
+        }
         release {
             minifyEnabled false
         }
@@ -1373,10 +1376,9 @@ android {
 `;
     }
 
-    // GitHub Actions workflow using pre-installed Android SDK on ubuntu-latest (aapt2 + javac + d8 + zipalign + apksigner)
-    // Compiles a genuine, validly signed APK in ~25 seconds without needing Gradle wrapper binaries in the repo!
+    // GitHub Actions workflow using setup-java@v4, setup-android@v3, and setup-gradle@v4 (gradle-version: '8.7')
+    // Runs `gradle assembleDebug` directly without needing a binary gradle-wrapper.jar in the repo!
     function generateGitHubActionsWorkflow(cfg) {
-      const pkgPath = cfg.packageId.replace(/\./g, '/');
       return `name: Build Signed Android APK
 
 on:
@@ -1397,49 +1399,30 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Compile & Sign Android APK with Android SDK Build-Tools
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          wrapper-validation-enabled: false
+
+      - name: Build Signed Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Copy & Rename APK
         run: |
-          set -e
-          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/34.* | tail -n 1)
-          PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
-          echo "Using Build-Tools: $BUILD_TOOLS"
-
-          mkdir -p build/gen build/obj build/res_compiled build/apk
-
-          # 1. Compile Android resources into binary ARSC & AXML
-          "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res_compiled/res.zip
-          "$BUILD_TOOLS/aapt2" link \\
-            -o build/apk/unsigned.apk \\
-            -I "$PLATFORM" \\
-            --manifest app/src/main/AndroidManifest.xml \\
-            -A app/src/main/assets \\
-            --java build/gen \\
-            build/res_compiled/res.zip
-
-          # 2. Compile Java source to JVM bytecode
-          javac -source 11 -target 11 -bootclasspath "$PLATFORM" -cp "$PLATFORM" \\
-            -d build/obj \\
-            app/src/main/java/${pkgPath}/MainActivity.java \\
-            build/gen/${pkgPath}/R.java
-
-          # 3. Convert JVM bytecode to Android Dalvik classes.dex via d8
-          "$BUILD_TOOLS/d8" --lib "$PLATFORM" --output build/apk build/obj/${pkgPath}/*.class
-
-          # 4. Pack classes.dex into the APK archive
-          cd build/apk
-          zip -u unsigned.apk classes.dex
-
-          # 5. Zipalign & Sign APK with v1/v2/v3 cryptographic signature
-          "$BUILD_TOOLS/zipalign" -f -p 4 unsigned.apk aligned.apk
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=Android,C=US"
-          "$BUILD_TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out "${cfg.safeSlug}-v${cfg.versionName}-signed.apk" aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose "${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
 
       - name: Upload Installable Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: signed-android-apk
-          path: build/apk/${cfg.safeSlug}-v${cfg.versionName}-signed.apk
+          path: dist/${cfg.safeSlug}-v${cfg.versionName}-signed.apk
 `;
     }
 
@@ -1457,8 +1440,56 @@ jobs:
       files['app/src/main/AndroidManifest.xml'] = { content: generateAndroidManifestXML(cfg), isBinary: false };
       files[`app/src/main/java/${pkgFolder}/MainActivity.java`] = { content: generateMainActivityJava(cfg), isBinary: false };
       files['app/src/main/assets/www/index.html'] = { content: cfg.html, isBinary: false };
+      files['app/src/main/res/values/styles.xml'] = {
+        isBinary: false,
+        content: `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+</resources>
+`
+      };
       files['app/build.gradle'] = { content: generateBuildGradle(cfg), isBinary: false };
-      files['settings.gradle'] = { content: `rootProject.name = "${cfg.appName.replace(/"/g, '')}"\ninclude ':app'\n`, isBinary: false };
+      files['gradle.properties'] = {
+        isBinary: false,
+        content: `org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+`
+      };
+      files['gradle/wrapper/gradle-wrapper.properties'] = {
+        isBinary: false,
+        content: `distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\\://services.gradle.org/distributions/gradle-8.7-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+`
+      };
+      files['settings.gradle'] = {
+        isBinary: false,
+        content: `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "${cfg.appName.replace(/"/g, '')}"
+include ':app'
+`
+      };
 
       for (const [dpiFolder, px] of Object.entries(dpiSizes)) {
         const png = await generatePngBytesAtSize(px);
@@ -1477,23 +1508,33 @@ jobs:
         files['.github/workflows/build-apk.yml'] = { content: generateGitHubActionsWorkflow(cfg), isBinary: false };
       }
 
-      // Local 1-command CLI build scripts for users with Android SDK installed
+      // Local 1-command CLI build scripts (uses ./gradlew if available, otherwise falls back to global `gradle`)
       files['build-apk.sh'] = {
         isBinary: false,
         content: `#!/usr/bin/env bash
 set -e
-BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/34.* | tail -n 1)
-PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
-mkdir -p build/gen build/obj build/res build/apk
-"$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res/res.zip
-"$BUILD_TOOLS/aapt2" link -o build/apk/unsigned.apk -I "$PLATFORM" --manifest app/src/main/AndroidManifest.xml -A app/src/main/assets --java build/gen build/res/res.zip
-javac -source 11 -target 11 -bootclasspath "$PLATFORM" -cp "$PLATFORM" -d build/obj app/src/main/java/${pkgFolder}/MainActivity.java build/gen/${pkgFolder}/R.java
-"$BUILD_TOOLS/d8" --lib "$PLATFORM" --output build/apk build/obj/${pkgFolder}/*.class
-(cd build/apk && zip -u unsigned.apk classes.dex)
-"$BUILD_TOOLS/zipalign" -f -p 4 build/apk/unsigned.apk build/apk/aligned.apk
-keytool -genkeypair -v -keystore build/apk/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=Android,C=US"
-"$BUILD_TOOLS/apksigner" sign --ks build/apk/debug.keystore --ks-pass pass:android --key-pass pass:android --out "${cfg.safeSlug}-v${cfg.versionName}-signed.apk" build/apk/aligned.apk
+if [ -f "./gradlew" ]; then
+  chmod +x ./gradlew
+  ./gradlew assembleDebug
+else
+  gradle assembleDebug
+fi
+cp app/build/outputs/apk/debug/app-debug.apk "${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
 echo "SUCCESS! Installable APK created: ${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
+`
+      };
+
+      files['build-apk.bat'] = {
+        isBinary: false,
+        content: `@echo off
+if exist gradlew.bat (
+  call gradlew.bat assembleDebug
+) else (
+  call gradle assembleDebug
+)
+if %errorlevel% neq 0 exit /b %errorlevel%
+copy /Y app\\build\\outputs\\apk\\debug\\app-debug.apk "${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
+echo SUCCESS! Installable APK created: ${cfg.safeSlug}-v${cfg.versionName}-signed.apk
 `
       };
 
@@ -1511,6 +1552,7 @@ Generated by **HTML2APK Studio v2.0**.
 ## Option 2: Local Build via Android Studio or CLI
 - **Android Studio:** Open this folder in Android Studio and select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 - **Terminal (macOS/Linux):** Run \`chmod +x build-apk.sh && ./build-apk.sh\`.
+- **Windows:** Double-click or run \`build-apk.bat\`.
 `
       };
 
@@ -1620,14 +1662,14 @@ Generated by **HTML2APK Studio v2.0**.
         }
 
         appendConsoleLine(`Pushed ${entries.length} project files to <span class="text-emerald-400">${repo}@${defaultBranch}</span>.`);
-        appendConsoleLine(`Waiting for GitHub Actions Android SDK runner (<span class="text-sky-400">aapt2 + d8 + apksigner</span>) to compile APK...`);
+        appendConsoleLine(`Waiting for GitHub Actions Android SDK runner (<span class="text-sky-400">Gradle 8.7 + SDK 34</span>) to compile APK...`);
 
         // Poll GitHub Actions workflow runs
         let completedRun = null;
         const startTime = Date.now();
         await new Promise(r => setTimeout(r, 3500));
 
-        for (let attempt = 1; attempt <= 36; attempt++) {
+        for (let attempt = 1; attempt <= 45; attempt++) {
           const runsRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=5`, { headers });
           if (runsRes.ok) {
             const runsData = await runsRes.json();
@@ -1642,7 +1684,47 @@ Generated by **HTML2APK Studio v2.0**.
                   completedRun = latestRun;
                   break;
                 } else {
-                  throw new Error(`GitHub Actions build finished with status: ${latestRun.conclusion}. Check Actions tab on GitHub.`);
+                  // Fetch exact failed step and compiler/Gradle error logs from GitHub Actions API
+                  appendConsoleLine(`✖ GitHub Actions run #${latestRun.run_number} failed (<span class="text-red-400">${latestRun.conclusion}</span>). Fetching diagnostic logs...`, 'text-red-400');
+                  try {
+                    const jobsRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${latestRun.id}/jobs`, { headers });
+                    if (jobsRes.ok) {
+                      const jobsData = await jobsRes.json();
+                      const failedJob = (jobsData.jobs || []).find(j => j.conclusion === 'failure') || (jobsData.jobs || [])[0];
+                      if (failedJob) {
+                        const failedStep = (failedJob.steps || []).find(s => s.conclusion === 'failure');
+                        if (failedStep) {
+                          appendConsoleLine(`Failed Step: <span class="text-amber-400 font-semibold">${failedStep.name}</span>`, 'text-red-300');
+                        }
+                        const logRes = await fetch(`https://api.github.com/repos/${repo}/actions/jobs/${failedJob.id}/logs`, {
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/vnd.github+json'
+                          }
+                        });
+                        if (logRes.ok) {
+                          const rawLog = await logRes.text();
+                          const logLines = rawLog.split(/\r?\n/);
+                          const errorSnippet = logLines
+                            .filter(l => /ERROR:|FAILURE:|Exception:|Execution failed|Could not|error:|Task .* FAILED/i.test(l))
+                            .slice(-8);
+                          if (errorSnippet.length > 0) {
+                            appendConsoleLine(`--- Compiler / Gradle Error Output ---`, 'text-zinc-500');
+                            errorSnippet.forEach(errLine => {
+                              const cleaned = errLine.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z\s*/, '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                              appendConsoleLine(cleaned, 'text-red-300');
+                            });
+                          }
+                        }
+                      }
+                    }
+                  } catch (logErr) {
+                    console.warn('Could not retrieve job logs:', logErr);
+                  }
+                  if (latestRun.html_url) {
+                    appendConsoleLine(`Inspect full run on GitHub: <a href="${latestRun.html_url}" target="_blank" rel="noopener" class="underline text-sky-400 hover:text-sky-300">${latestRun.html_url}</a>`);
+                  }
+                  throw new Error(`GitHub Actions build failed (${latestRun.conclusion}). See error lines above.`);
                 }
               } else {
                 appendConsoleLine(`Cloud runner status: <span class="text-amber-400">${latestRun.status}</span> (${elapsed}s elapsed)...`);
