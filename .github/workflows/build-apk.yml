@@ -18,46 +18,27 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Compile & Sign Android APK with Android SDK Build-Tools
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          wrapper-validation-enabled: false
+
+      - name: Build Signed Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Copy & Rename APK
         run: |
-          set -e
-          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/34.* | tail -n 1)
-          PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
-          echo "Using Build-Tools: $BUILD_TOOLS"
-
-          mkdir -p build/gen build/obj build/res_compiled build/apk
-
-          # 1. Compile Android resources into binary ARSC & AXML
-          "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build/res_compiled/res.zip
-          "$BUILD_TOOLS/aapt2" link \
-            -o build/apk/unsigned.apk \
-            -I "$PLATFORM" \
-            --manifest app/src/main/AndroidManifest.xml \
-            -A app/src/main/assets \
-            --java build/gen \
-            build/res_compiled/res.zip
-
-          # 2. Compile Java source to JVM bytecode
-          javac -source 11 -target 11 -bootclasspath "$PLATFORM" -cp "$PLATFORM" \
-            -d build/obj \
-            app/src/main/java/com/jorous/h2astudio/MainActivity.java \
-            build/gen/com/jorous/h2astudio/R.java
-
-          # 3. Convert JVM bytecode to Android Dalvik classes.dex via d8
-          "$BUILD_TOOLS/d8" --lib "$PLATFORM" --output build/apk build/obj/com/jorous/h2astudio/*.class
-
-          # 4. Pack classes.dex into the APK archive
-          cd build/apk
-          zip -u unsigned.apk classes.dex
-
-          # 5. Zipalign & Sign APK with v1/v2/v3 cryptographic signature
-          "$BUILD_TOOLS/zipalign" -f -p 4 unsigned.apk aligned.apk
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=Android,C=US"
-          "$BUILD_TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out "h2a-studio-v1.0.0-signed.apk" aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose "h2a-studio-v1.0.0-signed.apk"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/h2a-studio-v1.0.0-signed.apk"
 
       - name: Upload Installable Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: signed-android-apk
-          path: build/apk/h2a-studio-v1.0.0-signed.apk
+          path: dist/h2a-studio-v1.0.0-signed.apk
