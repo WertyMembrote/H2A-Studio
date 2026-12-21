@@ -6,5 +6,5 @@ if [ -f "./gradlew" ]; then
 else
   gradle assembleDebug
 fi
-cp app/build/outputs/apk/debug/app-debug.apk "h2a-studio-v1.0.0-signed.apk"
-echo "SUCCESS! Installable APK created: h2a-studio-v1.0.0-signed.apk"
+cp app/build/outputs/apk/debug/app-debug.apk "h2a-studio-vv2.0-signed.apk"
+echo "SUCCESS! Installable APK created: h2a-studio-vv2.0-signed.apk"
