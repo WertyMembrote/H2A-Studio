@@ -6,7 +6,28 @@
   <title>HTML2APK Studio v2.0 — Real Android APK Compiler</title>
   <!-- Tailwind CSS -->
   <!-- JSZip for client-side Android Project & PWA packaging -->
-  <script>/*!
+  <script>
+(function(){
+function read(b,m){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r[m](b)})}
+if(!Blob.prototype.text)Blob.prototype.text=function(){return read(this,'readAsText')};
+if(!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=function(){return read(this,'readAsArrayBuffer')};
+if(!String.prototype.replaceAll)String.prototype.replaceAll=function(a,b){return this.replace(a instanceof RegExp?a:new RegExp(String(a).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),b)};
+if(!Array.prototype.flat)Array.prototype.flat=function(){return [].concat.apply([],this)};
+/* Flex gap needs Chrome 84: use child margins on older WebViews. */
+document.addEventListener('DOMContentLoaded',function(){
+var t=document.createElement('div');t.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';
+t.appendChild(document.createElement('div'));t.appendChild(document.createElement('div'));document.body.appendChild(t);
+var ok=t.scrollHeight===1;document.body.removeChild(t);if(ok)return;
+function fix(){[].forEach.call(document.querySelectorAll('[class*="gap-"]'),function(p){
+var c=getComputedStyle(p);if(c.display.indexOf('flex')<0)return;
+var col=c.flexDirection.indexOf('column')===0,m=/(?:^| )gap-([0-9.]+)/.exec(p.getAttribute('class'));if(!m)return;
+var first=true;[].forEach.call(p.children,function(k){if(getComputedStyle(k).display==='none')return;
+k.style[col?'marginTop':'marginLeft']=first?'':m[1]/4+'rem';first=false})})}
+var q;function later(){clearTimeout(q);q=setTimeout(fix,50)}
+fix();addEventListener('resize',later);document.addEventListener('click',later);document.addEventListener('change',later)});
+})();
+</script>
+<script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
 <http://stuartk.com/jszip>
@@ -22,7 +43,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   <!-- Google Fonts: Inter & JetBrains Mono -->
 
   
-  <style>*,:before,:after{box-sizing:border-box;border:0 solid #e4e4e7}html{line-height:1.5;-webkit-text-size-adjust:100%}body,h1,h2,h3,h4,p,pre,ul,ol{margin:0}h1,h2,h3,h4{font-size:inherit;font-weight:inherit}ul,ol{list-style:none;padding:0}button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:inherit}img,svg,canvas,iframe{display:block;vertical-align:middle}img{max-width:100%;height:auto}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-\[320px\]{height:320px}.h-\[610px\]{height:610px}.h-full{height:100%}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.w-0{width:0rem}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.absolute{position:absolute}.antialiased{-webkit-font-smoothing:antialiased}.bg-amber-500{background-color:rgba(245,158,11,1)}.bg-amber-500\/10{background-color:rgba(245,158,11,0.1)}.bg-black\/60{background-color:rgba(0,0,0,0.6)}.bg-emerald-500{background-color:rgba(47,91,211,1)}.bg-emerald-500\/10{background-color:rgba(47,91,211,0.1)}.bg-emerald-500\/15{background-color:rgba(47,91,211,0.15)}.bg-emerald-500\/20{background-color:rgba(47,91,211,0.2)}.bg-emerald-500\/5{background-color:rgba(47,91,211,0.05)}.bg-red-500{background-color:rgba(239,68,68,1)}.bg-red-500\/10{background-color:rgba(239,68,68,0.1)}.bg-red-600{background-color:rgba(220,38,38,1)}.bg-sky-500{background-color:rgba(14,165,233,1)}.bg-sky-500\/15{background-color:rgba(14,165,233,0.15)}.bg-sky-500\/5{background-color:rgba(14,165,233,0.05)}.bg-transparent{background-color:transparent}.bg-white{background-color:rgba(255,255,255,1)}.bg-white\/80{background-color:rgba(255,255,255,0.8)}.bg-zinc-100{background-color:rgba(244,244,245,1)}.bg-zinc-200{background-color:rgba(228,228,231,1)}.bg-zinc-200\/70{background-color:rgba(228,228,231,0.7)}.bg-zinc-400{background-color:rgba(161,161,170,1)}.bg-zinc-50{background-color:rgba(250,250,250,1)}.bg-zinc-50\/50{background-color:rgba(250,250,250,0.5)}.bg-zinc-600{background-color:rgba(82,82,91,1)}.bg-zinc-800{background-color:rgba(39,39,42,1)}.bg-zinc-900{background-color:rgba(24,24,27,1)}.bg-zinc-950{background-color:rgba(9,9,11,1)}.block{display:block}.border{border-width:1px}.border-0{border-width:0px}.border-2{border-width:2px}.border-amber-500\/20{border-color:rgba(245,158,11,0.2)}.border-b{border-bottom-width:1px}.border-dashed{border-style:dashed}.border-emerald-500{border-color:rgba(47,91,211,1)}.border-emerald-500\/20{border-color:rgba(47,91,211,0.2)}.border-emerald-500\/30{border-color:rgba(47,91,211,0.3)}.border-emerald-500\/40{border-color:rgba(47,91,211,0.4)}.border-red-500{border-color:rgba(239,68,68,1)}.border-red-500\/20{border-color:rgba(239,68,68,0.2)}.border-sky-500\/20{border-color:rgba(14,165,233,0.2)}.border-t{border-top-width:1px}.border-transparent{border-color:transparent}.border-zinc-200{border-color:rgba(228,228,231,1)}.border-zinc-300{border-color:rgba(212,212,216,1)}.border-zinc-700\/90{border-color:rgba(63,63,70,0.9)}.border-zinc-800{border-color:rgba(39,39,42,1)}.bottom-5{bottom:1.25rem}.col-span-2{grid-column:span 2/span 2}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex{display:flex}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-mono{font-family:ui-monospace,Consolas,monospace}.font-sans{font-family:system-ui,Roboto,sans-serif}.font-semibold{font-weight:600}.gap-1\.5{grid-gap:0.375rem;gap:0.375rem}.gap-2{grid-gap:0.5rem;gap:0.5rem}.gap-2\.5{grid-gap:0.625rem;gap:0.625rem}.gap-3{grid-gap:0.75rem;gap:0.75rem}.gap-3\.5{grid-gap:0.875rem;gap:0.875rem}.gap-4{grid-gap:1rem;gap:1rem}.gap-6{grid-gap:1.5rem;gap:1.5rem}.grid{display:grid}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.hidden{display:none}.inline-flex{display:inline-flex}.inset-0{top:0;right:0;bottom:0;left:0}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.leading-relaxed{line-height:1.625}.left-1\/2{left:50.0000%}.max-w-\[320px\]{max-width:320px}.max-w-\[520px\]{max-width:520px}.max-w-lg{max-width:32rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.min-h-\[580px\]{min-height:580px}.min-h-screen{min-height:100vh}.min-w-0{min-width:0rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mx-auto{margin-left:auto;margin-right:auto}.opacity-0{opacity:0.0}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.pl-4{padding-left:1rem}.pointer-events-none{pointer-events:none}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.relative{position:relative}.right-5{right:1.25rem}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[2\.6rem\]{border-radius:2.6rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-b-xl{border-bottom-left-radius:.75rem;border-bottom-right-radius:.75rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.select-none{user-select:none}.shadow-2xl{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-emerald-500\/20{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-md{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-sky-500\/20{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,.05)}.shadow-xl{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shrink-0{flex-shrink:0}.space-y-1>*+*{margin-top:0.25rem}.space-y-1\.5>*+*{margin-top:0.375rem}.space-y-2>*+*{margin-top:0.5rem}.space-y-3>*+*{margin-top:0.75rem}.space-y-4>*+*{margin-top:1rem}.sticky{position:sticky}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-amber-400{color:rgba(251,191,36,1)}.text-amber-500{color:rgba(245,158,11,1)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-400{color:rgba(122,157,245,1)}.text-emerald-500{color:rgba(47,91,211,1)}.text-emerald-600{color:rgba(37,73,176,1)}.text-left{text-align:left}.text-red-300{color:rgba(252,165,165,1)}.text-red-400{color:rgba(248,113,113,1)}.text-sky-400{color:rgba(56,189,248,1)}.text-sky-600{color:rgba(2,132,199,1)}.text-sm{font-size:.875rem;line-height:1.25rem}.text-white{color:rgba(255,255,255,1)}.text-xs{font-size:.75rem;line-height:1rem}.text-zinc-100{color:rgba(244,244,245,1)}.text-zinc-200{color:rgba(228,228,231,1)}.text-zinc-300{color:rgba(212,212,216,1)}.text-zinc-400{color:rgba(161,161,170,1)}.text-zinc-500{color:rgba(113,113,122,1)}.text-zinc-600{color:rgba(82,82,91,1)}.text-zinc-700{color:rgba(63,63,70,1)}.text-zinc-800{color:rgba(39,39,42,1)}.text-zinc-900{color:rgba(24,24,27,1)}.text-zinc-950{color:rgba(9,9,11,1)}.top-0{top:0rem}.top-3{top:0.75rem}.tracking-tight{letter-spacing:-.025em}.transition{transition:.15s}.transition-all{transition:.15s}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.underline{text-decoration:underline}.uppercase{text-transform:uppercase}.dark .dark\:bg-zinc-100{background-color:rgba(244,244,245,1)}.dark .dark\:bg-zinc-800{background-color:rgba(39,39,42,1)}.dark .dark\:bg-zinc-900{background-color:rgba(24,24,27,1)}.dark .dark\:bg-zinc-900\/70{background-color:rgba(24,24,27,0.7)}.dark .dark\:bg-zinc-950{background-color:rgba(9,9,11,1)}.dark .dark\:bg-zinc-950\/40{background-color:rgba(9,9,11,0.4)}.dark .dark\:bg-zinc-950\/50{background-color:rgba(9,9,11,0.5)}.dark .dark\:bg-zinc-950\/80{background-color:rgba(9,9,11,0.8)}.dark .dark\:block{display:block}.dark .dark\:border-zinc-700{border-color:rgba(63,63,70,1)}.dark .dark\:border-zinc-800{border-color:rgba(39,39,42,1)}.dark .dark\:border-zinc-800\/80{border-color:rgba(39,39,42,0.8)}.dark .dark\:hidden{display:none}.dark .dark\:text-emerald-400{color:rgba(122,157,245,1)}.dark .dark\:text-sky-400{color:rgba(56,189,248,1)}.dark .dark\:text-white{color:rgba(255,255,255,1)}.dark .dark\:text-zinc-100{color:rgba(244,244,245,1)}.dark .dark\:text-zinc-200{color:rgba(228,228,231,1)}.dark .dark\:text-zinc-300{color:rgba(212,212,216,1)}.dark .dark\:text-zinc-400{color:rgba(161,161,170,1)}.dark .dark\:text-zinc-900{color:rgba(24,24,27,1)}.focus\:border-emerald-500:focus{border-color:rgba(47,91,211,1)}.focus\:outline-none:focus{outline:none}.hover\:bg-emerald-400:hover{background-color:rgba(122,157,245,1)}.hover\:bg-emerald-500\/20:hover{background-color:rgba(47,91,211,0.2)}.hover\:bg-sky-400:hover{background-color:rgba(56,189,248,1)}.hover\:bg-zinc-100:hover{background-color:rgba(244,244,245,1)}.hover\:bg-zinc-200:hover{background-color:rgba(228,228,231,1)}.hover\:border-emerald-500:hover{border-color:rgba(47,91,211,1)}.hover\:border-zinc-300:hover{border-color:rgba(212,212,216,1)}.hover\:text-emerald-400:hover{color:rgba(122,157,245,1)}.hover\:text-sky-300:hover{color:rgba(125,211,252,1)}.hover\:text-zinc-900:hover{color:rgba(24,24,27,1)}.selection\:bg-emerald-500\/30{background-color:rgba(47,91,211,0.3)}.selection\:text-emerald-300{color:rgba(164,188,250,1)}.dark .dark\:hover\:bg-zinc-700:hover{background-color:rgba(63,63,70,1)}.dark .dark\:hover\:bg-zinc-800:hover{background-color:rgba(39,39,42,1)}.dark .dark\:hover\:border-emerald-500:hover{border-color:rgba(47,91,211,1)}.dark .dark\:hover\:border-zinc-700:hover{border-color:rgba(63,63,70,1)}.dark .dark\:hover\:text-zinc-200:hover{color:rgba(228,228,231,1)}@media(min-width:640px){.sm\:block{display:block}.sm\:col-span-1{grid-column:span 1/span 1}.sm\:col-span-2{grid-column:span 2/span 2}.sm\:flex-row{flex-direction:row}.sm\:gap-3{grid-gap:0.75rem;gap:0.75rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:inline-flex{display:inline-flex}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:w-auto{width:auto}}@media(min-width:768px){.md\:flex{display:flex}}@media(min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:sticky{position:sticky}.lg\:top-22{top:5.5rem}}@media(min-width:1280px){}</style>
+  <style>*,:before,:after{box-sizing:border-box;border:0 solid #e4e4e7}html{line-height:1.5;-webkit-text-size-adjust:100%}body,h1,h2,h3,h4,p,pre,ul,ol{margin:0}h1,h2,h3,h4{font-size:inherit;font-weight:inherit}ul,ol{list-style:none;padding:0}button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:inherit}img,svg,canvas,iframe{display:block;vertical-align:middle}img{max-width:100%;height:auto}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-\[320px\]{height:320px}.h-\[610px\]{height:610px}.h-full{height:100%}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.w-0{width:0rem}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.absolute{position:absolute}.antialiased{-webkit-font-smoothing:antialiased}.bg-amber-500{background-color:rgba(245,158,11,1)}.bg-amber-500\/10{background-color:rgba(245,158,11,0.1)}.bg-black\/60{background-color:rgba(0,0,0,0.6)}.bg-emerald-500{background-color:rgba(47,91,211,1)}.bg-emerald-500\/10{background-color:rgba(47,91,211,0.1)}.bg-emerald-500\/15{background-color:rgba(47,91,211,0.15)}.bg-emerald-500\/20{background-color:rgba(47,91,211,0.2)}.bg-emerald-500\/5{background-color:rgba(47,91,211,0.05)}.bg-red-500{background-color:rgba(239,68,68,1)}.bg-red-500\/10{background-color:rgba(239,68,68,0.1)}.bg-red-600{background-color:rgba(220,38,38,1)}.bg-sky-500{background-color:rgba(14,165,233,1)}.bg-sky-500\/15{background-color:rgba(14,165,233,0.15)}.bg-sky-500\/5{background-color:rgba(14,165,233,0.05)}.bg-transparent{background-color:transparent}.bg-white{background-color:rgba(255,255,255,1)}.bg-white\/80{background-color:rgba(255,255,255,0.8)}.bg-zinc-100{background-color:rgba(244,244,245,1)}.bg-zinc-200{background-color:rgba(228,228,231,1)}.bg-zinc-200\/70{background-color:rgba(228,228,231,0.7)}.bg-zinc-400{background-color:rgba(161,161,170,1)}.bg-zinc-50{background-color:rgba(250,250,250,1)}.bg-zinc-50\/50{background-color:rgba(250,250,250,0.5)}.bg-zinc-600{background-color:rgba(82,82,91,1)}.bg-zinc-800{background-color:rgba(39,39,42,1)}.bg-zinc-900{background-color:rgba(24,24,27,1)}.bg-zinc-950{background-color:rgba(9,9,11,1)}.block{display:block}.border{border-width:1px}.border-0{border-width:0px}.border-2{border-width:2px}.border-amber-500\/20{border-color:rgba(245,158,11,0.2)}.border-b{border-bottom-width:1px}.border-dashed{border-style:dashed}.border-emerald-500{border-color:rgba(47,91,211,1)}.border-emerald-500\/20{border-color:rgba(47,91,211,0.2)}.border-emerald-500\/30{border-color:rgba(47,91,211,0.3)}.border-emerald-500\/40{border-color:rgba(47,91,211,0.4)}.border-red-500{border-color:rgba(239,68,68,1)}.border-red-500\/20{border-color:rgba(239,68,68,0.2)}.border-sky-500\/20{border-color:rgba(14,165,233,0.2)}.border-t{border-top-width:1px}.border-transparent{border-color:transparent}.border-zinc-200{border-color:rgba(228,228,231,1)}.border-zinc-300{border-color:rgba(212,212,216,1)}.border-zinc-700\/90{border-color:rgba(63,63,70,0.9)}.border-zinc-800{border-color:rgba(39,39,42,1)}.bottom-5{bottom:1.25rem}.col-span-2{grid-column:span 2/span 2}.cursor-pointer{cursor:pointer}.fixed{position:fixed}.flex{display:flex}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-mono{font-family:ui-monospace,Consolas,monospace}.font-sans{font-family:system-ui,Roboto,sans-serif}.font-semibold{font-weight:600}.gap-1\.5{grid-gap:0.375rem;gap:0.375rem}.gap-2{grid-gap:0.5rem;gap:0.5rem}.gap-2\.5{grid-gap:0.625rem;gap:0.625rem}.gap-3{grid-gap:0.75rem;gap:0.75rem}.gap-3\.5{grid-gap:0.875rem;gap:0.875rem}.gap-4{grid-gap:1rem;gap:1rem}.gap-6{grid-gap:1.5rem;gap:1.5rem}.grid{display:grid}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.hidden{display:none}.inline-flex{display:inline-flex}.inset-0{top:0;right:0;bottom:0;left:0}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.leading-relaxed{line-height:1.625}.left-1\/2{left:50.0000%}.max-w-\[320px\]{max-width:320px}.max-w-\[520px\]{max-width:520px}.max-w-lg{max-width:32rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.min-h-\[580px\]{min-height:580px}.min-h-screen{min-height:100vh}.min-w-0{min-width:0rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mx-auto{margin-left:auto;margin-right:auto}.opacity-0{opacity:0.0}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.pl-4{padding-left:1rem}.pointer-events-none{pointer-events:none}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.relative{position:relative}.right-5{right:1.25rem}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[2\.6rem\]{border-radius:2.6rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-b-xl{border-bottom-left-radius:.75rem;border-bottom-right-radius:.75rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.select-none{user-select:none}.shadow-2xl{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-emerald-500\/20{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-md{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-sky-500\/20{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,.05)}.shadow-xl{box-shadow:0 10px 15px -3px rgba(0,0,0,.2)}.shrink-0{flex-shrink:0}.space-y-1>*+*{margin-top:0.25rem}.space-y-1\.5>*+*{margin-top:0.375rem}.space-y-2>*+*{margin-top:0.5rem}.space-y-3>*+*{margin-top:0.75rem}.space-y-4>*+*{margin-top:1rem}.sticky{position:sticky}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-amber-400{color:rgba(251,191,36,1)}.text-amber-500{color:rgba(245,158,11,1)}.text-base{font-size:1rem;line-height:1.5rem}.text-center{text-align:center}.text-emerald-400{color:rgba(122,157,245,1)}.text-emerald-500{color:rgba(47,91,211,1)}.text-emerald-600{color:rgba(37,73,176,1)}.text-left{text-align:left}.text-red-300{color:rgba(252,165,165,1)}.text-red-400{color:rgba(248,113,113,1)}.text-sky-400{color:rgba(56,189,248,1)}.text-sky-600{color:rgba(2,132,199,1)}.text-sm{font-size:.875rem;line-height:1.25rem}.text-white{color:rgba(255,255,255,1)}.text-xs{font-size:.75rem;line-height:1rem}.text-zinc-100{color:rgba(244,244,245,1)}.text-zinc-200{color:rgba(228,228,231,1)}.text-zinc-300{color:rgba(212,212,216,1)}.text-zinc-400{color:rgba(161,161,170,1)}.text-zinc-500{color:rgba(113,113,122,1)}.text-zinc-600{color:rgba(82,82,91,1)}.text-zinc-700{color:rgba(63,63,70,1)}.text-zinc-800{color:rgba(39,39,42,1)}.text-zinc-900{color:rgba(24,24,27,1)}.text-zinc-950{color:rgba(9,9,11,1)}.top-0{top:0rem}.top-3{top:0.75rem}.-translate-x-1\/2{transform:translateX(-50%)}.tracking-tight{letter-spacing:-.025em}.transition{transition:.15s}.transition-all{transition:.15s}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.underline{text-decoration:underline}.uppercase{text-transform:uppercase}.dark .dark\:bg-zinc-100{background-color:rgba(244,244,245,1)}.dark .dark\:bg-zinc-800{background-color:rgba(39,39,42,1)}.dark .dark\:bg-zinc-900{background-color:rgba(24,24,27,1)}.dark .dark\:bg-zinc-900\/70{background-color:rgba(24,24,27,0.7)}.dark .dark\:bg-zinc-950{background-color:rgba(9,9,11,1)}.dark .dark\:bg-zinc-950\/40{background-color:rgba(9,9,11,0.4)}.dark .dark\:bg-zinc-950\/50{background-color:rgba(9,9,11,0.5)}.dark .dark\:bg-zinc-950\/80{background-color:rgba(9,9,11,0.8)}.dark .dark\:block{display:block}.dark .dark\:border-zinc-700{border-color:rgba(63,63,70,1)}.dark .dark\:border-zinc-800{border-color:rgba(39,39,42,1)}.dark .dark\:border-zinc-800\/80{border-color:rgba(39,39,42,0.8)}.dark .dark\:hidden{display:none}.dark .dark\:text-emerald-400{color:rgba(122,157,245,1)}.dark .dark\:text-sky-400{color:rgba(56,189,248,1)}.dark .dark\:text-white{color:rgba(255,255,255,1)}.dark .dark\:text-zinc-100{color:rgba(244,244,245,1)}.dark .dark\:text-zinc-200{color:rgba(228,228,231,1)}.dark .dark\:text-zinc-300{color:rgba(212,212,216,1)}.dark .dark\:text-zinc-400{color:rgba(161,161,170,1)}.dark .dark\:text-zinc-900{color:rgba(24,24,27,1)}.focus\:border-emerald-500:focus{border-color:rgba(47,91,211,1)}.focus\:outline-none:focus{outline:none}.hover\:bg-emerald-400:hover{background-color:rgba(122,157,245,1)}.hover\:bg-emerald-500\/20:hover{background-color:rgba(47,91,211,0.2)}.hover\:bg-sky-400:hover{background-color:rgba(56,189,248,1)}.hover\:bg-zinc-100:hover{background-color:rgba(244,244,245,1)}.hover\:bg-zinc-200:hover{background-color:rgba(228,228,231,1)}.hover\:border-emerald-500:hover{border-color:rgba(47,91,211,1)}.hover\:border-zinc-300:hover{border-color:rgba(212,212,216,1)}.hover\:text-emerald-400:hover{color:rgba(122,157,245,1)}.hover\:text-sky-300:hover{color:rgba(125,211,252,1)}.hover\:text-zinc-900:hover{color:rgba(24,24,27,1)}.selection\:bg-emerald-500\/30{background-color:rgba(47,91,211,0.3)}.selection\:text-emerald-300{color:rgba(164,188,250,1)}.dark .dark\:hover\:bg-zinc-700:hover{background-color:rgba(63,63,70,1)}.dark .dark\:hover\:bg-zinc-800:hover{background-color:rgba(39,39,42,1)}.dark .dark\:hover\:border-emerald-500:hover{border-color:rgba(47,91,211,1)}.dark .dark\:hover\:border-zinc-700:hover{border-color:rgba(63,63,70,1)}.dark .dark\:hover\:text-zinc-200:hover{color:rgba(228,228,231,1)}@media(min-width:640px){.sm\:block{display:block}.sm\:col-span-1{grid-column:span 1/span 1}.sm\:col-span-2{grid-column:span 2/span 2}.sm\:flex-row{flex-direction:row}.sm\:gap-3{grid-gap:0.75rem;gap:0.75rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:inline-flex{display:inline-flex}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:w-auto{width:auto}}@media(min-width:768px){.md\:flex{display:flex}}@media(min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:sticky{position:sticky}.lg\:top-22{top:5.5rem}}@media(min-width:1280px){}</style>
   <style>
     /* Custom scrollbar for code editor & terminal */
     ::-webkit-scrollbar {
@@ -65,6 +86,7 @@ button{box-shadow:none!important;transform:none!important}
 .history-row button{margin-left:.75rem;text-decoration:underline;padding:.4rem 0}
 :focus-visible{outline:2px solid #2f5bd3;outline-offset:2px}
 </style>
+<style>.http-opt{display:block;grid-column:1/-1;font-size:.875rem}.http-opt input{margin-right:.5rem}</style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen flex flex-col">
 
@@ -273,7 +295,9 @@ button{box-shadow:none!important;transform:none!important}
 
           <!-- Fullscreen & Permissions Toggles -->
           <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <label class="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition">
+            <label class="http-opt"><input id="cfgAutoInc" type="checkbox" checked>Raise version code after each Android build</label>
+            <label class="http-opt"><input id="cfgCleartext" type="checkbox">Allow insecure HTTP (off by default)</label>
+<label class="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition">
               <div>
                 <span class="text-xs sm:text-sm font-medium block">Fullscreen</span>
                 <span class="text-[11px] text-zinc-500">Hide status bar</span>
@@ -291,10 +315,22 @@ button{box-shadow:none!important;transform:none!important}
 
             <label class="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition">
               <div>
-                <span class="text-xs sm:text-sm font-medium block">Camera &amp; GPS</span>
-                <span class="text-[11px] text-zinc-500">Media &amp; Geolocation</span>
+                <span class="text-xs sm:text-sm font-medium block">Camera</span>
+                <span class="text-[11px] text-zinc-500">Photos and video</span>
               </div>
-              <input id="cfgHardware" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+              <input id="cfgCamera" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+            </label><label class="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition">
+              <div>
+                <span class="text-xs sm:text-sm font-medium block">Location</span>
+                <span class="text-[11px] text-zinc-500">GPS and geolocation</span>
+              </div>
+              <input id="cfgLocation" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+            </label><label class="flex items-center justify-between p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700 transition">
+              <div>
+                <span class="text-xs sm:text-sm font-medium block">Microphone</span>
+                <span class="text-[11px] text-zinc-500">Audio recording</span>
+              </div>
+              <input id="cfgMic" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
             </label>
           </div>
 
@@ -433,6 +469,7 @@ button{box-shadow:none!important;transform:none!important}
                 </svg>
                 <span>Build APK</span>
               </button>
+              <button id="btnCancelBuild" type="button" hidden style="padding:.75rem 1rem;border:1px solid #a1a1aa;border-radius:.75rem;font-size:.875rem">Cancel build</button>
 
               <button id="btnDownloadGhAutoZip" type="button" class="py-3.5 px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer" title="Download project pre-wired with .github/workflows/build-apk.yml">
                 <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -589,6 +626,13 @@ button{box-shadow:none!important;transform:none!important}
       <div id="historyList"></div>
     </section>
   </main>
+  <section id="tools">
+    <button id="tTest">Test in Browser</button><button id="tReset">Reset to Sample</button><button id="tMan">Copy Manifest</button><button id="tJava">Copy MainActivity</button><button id="tShare" hidden>Share APK</button>
+    <label id="tEntryBox" hidden>Start page <select id="tEntry"></select></label>
+    <details><summary>Help</summary><p>Load an .html file or a .zip, set the app name and icon, then build. For one signing key across builds and an .aab for Google Play, create a key with <code>keytool -genkeypair -v -keystore release.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000</code>, then add the GitHub Actions secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD. Back up release.jks. Switching keys means uninstalling the old app first.</p></details>
+  </section>
+  <style>#tools{max-width:80rem;margin:1rem auto;padding:0 1rem;font-size:.875rem}#tools button,#tEntryBox{margin:0 .5rem .5rem 0;padding:.5rem .75rem;border:1px solid rgba(128,128,128,.4)}#tools [hidden]{display:none}#tools code{word-break:break-all}#tEntry{color:#18181b}#tRun{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;background:#fff;display:flex;flex-direction:column}#tRun button{padding:.75rem;background:#2f5bd3;color:#fff}#tRun iframe{flex:1;border:0}</style>
+
 
   <!-- Architecture & Info Modal -->
   <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -672,7 +716,7 @@ button{box-shadow:none!important;transform:none!important}
   <script>
     let tasks = [
       { text: 'Test HTML2APK Live Preview', done: true, tag: 'UI' },
-      { text: 'Configure AndroidManifest.xml', done: false, tag: 'SDK 34' },
+      { text: 'Configure AndroidManifest.xml', done: false, tag: 'SDK 36' },
       { text: 'Export signed APK & Gradle zip', done: false, tag: 'Build' }
     ];
     function render() {
@@ -737,7 +781,10 @@ button{box-shadow:none!important;transform:none!important}
       cfgThemeColorHex: document.getElementById('cfgThemeColorHex'),
       cfgFullscreen: document.getElementById('cfgFullscreen'),
       cfgInternet: document.getElementById('cfgInternet'),
-      cfgHardware: document.getElementById('cfgHardware'),
+      cfgCamera: document.getElementById('cfgCamera'),
+      cfgLocation: document.getElementById('cfgLocation'),
+      cfgMic: document.getElementById('cfgMic'),
+      cfgCleartext: document.getElementById('cfgCleartext'),
 
       // Icon Controls
       iconCanvas: document.getElementById('iconCanvas'),
@@ -924,7 +971,7 @@ button{box-shadow:none!important;transform:none!important}
     function updateLivePreview(immediate = false) {
       const run = () => {
         const code = state.htmlContent || '<html><body style="font-family:sans-serif;padding:2rem;text-align:center;color:#666;">No HTML content provided.</body></html>';
-        el.previewIframe.srcdoc = code;
+        el.previewIframe.srcdoc = state.uploadedZipFiles ? inlineAssets(code) : code;
         el.codeCharCount.textContent = `${code.length.toLocaleString()} chars`;
       };
       if (immediate) {
@@ -1010,16 +1057,18 @@ button{box-shadow:none!important;transform:none!important}
           updateLivePreview(true);
           showToast(`Loaded ${file.name}`);
         } else if (name.endsWith('.zip')) {
-          const zip = await JSZip.loadAsync(file);
+          const zip = await unzipFile(file);
           let indexEntry = null;
           const extraFiles = {};
 
           const home = Object.keys(zip.files).filter(p => /(^|\/)index\.html$/i.test(p) && !p.startsWith('__MACOSX')).sort((a, b) => a.split('/').length - b.split('/').length)[0];
-          const root = home ? home.slice(0, home.lastIndexOf('/') + 1) : '';
+          const pages = Object.keys(zip.files).filter(p => /\.html?$/i.test(p) && !p.startsWith('__MACOSX'));
+          const entry = home || pages[0];
+          const root = entry ? entry.slice(0, entry.lastIndexOf('/') + 1) : '';
           for (const [path, zipEntry] of Object.entries(zip.files)) {
             if (zipEntry.dir || !path.startsWith(root)) continue;
             const relativePath = path.slice(root.length);
-            if (path === home) {
+            if (path === entry) {
               indexEntry = zipEntry;
             } else {
               extraFiles[relativePath] = await zipEntry.async('uint8array');
@@ -1036,6 +1085,7 @@ button{box-shadow:none!important;transform:none!important}
           state.uploadedZipFiles = extraFiles;
           state.sourceFileName = file.name;
           el.htmlEditor.value = htmlText;
+          showEntryPicker(entry.slice(root.length), htmlText);
 
           const totalFiles = Object.keys(extraFiles).length + 1;
           el.uploadedFileName.textContent = file.name;
@@ -1200,7 +1250,10 @@ button{box-shadow:none!important;transform:none!important}
         themeColor: el.cfgThemeColor.value,
         fullscreen: el.cfgFullscreen.checked,
         internet: el.cfgInternet.checked,
-        hardware: el.cfgHardware.checked,
+        camera: el.cfgCamera.checked,
+        location: el.cfgLocation.checked,
+        mic: el.cfgMic.checked,
+        cleartext: el.cfgCleartext.checked,
         html
       };
     }
@@ -1211,6 +1264,7 @@ button{box-shadow:none!important;transform:none!important}
       const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
       line.innerHTML = `<span class="text-zinc-600">[${timestamp}]</span> ${text}`;
       el.buildConsole.appendChild(line);
+      while (el.buildConsole.childElementCount > 500) el.buildConsole.firstElementChild.remove();
       el.buildConsole.scrollTop = el.buildConsole.scrollHeight;
     }
 
@@ -1231,9 +1285,11 @@ button{box-shadow:none!important;transform:none!important}
       if (cfg.internet) {
         perms += `    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n`;
       }
-      if (cfg.hardware) {
-        perms += `    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n`;
-      }
+      const use = n => `    <uses-permission android:name="android.permission.${n}" />\n`;
+      const feature = n => `    <uses-feature android:name="android.hardware.${n}" android:required="false" />\n`;
+      if (cfg.camera) perms += use('CAMERA') + feature('camera') + feature('camera.autofocus');
+      if (cfg.location) perms += use('ACCESS_FINE_LOCATION') + use('ACCESS_COARSE_LOCATION') + feature('location.gps');
+      if (cfg.mic) perms += use('RECORD_AUDIO') + use('MODIFY_AUDIO_SETTINGS') + feature('microphone');
       const themeAttr = cfg.fullscreen
         ? `@android:style/Theme.NoTitleBar.Fullscreen`
         : `@android:style/Theme.DeviceDefault.NoActionBar`;
@@ -1242,21 +1298,23 @@ button{box-shadow:none!important;transform:none!important}
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="${cfg.packageId}"
     android:versionCode="${cfg.versionCode}"
-    android:versionName="${cfg.versionName}">
+    android:versionName="${xmlText(cfg.versionName)}">
 
-    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
 ${perms}
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="${cfg.appName.replace(/"/g, '&quot;')}"
-        android:usesCleartextTraffic="true"
-        android:theme="${themeAttr}">
+        android:label="${xmlText(cfg.appName)}"
+        android:usesCleartextTraffic="${!!cfg.cleartext}"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/LaunchTheme">
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true"
             android:screenOrientation="${cfg.orientation}">
             <intent-filter>
@@ -1272,32 +1330,47 @@ ${perms}
     function generateMainActivityJava(cfg) {
       const win = cfg.fullscreen ? 'getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);'
         : 'getWindow().setStatusBarColor(Color.parseColor("' + cfg.themeColor + '"));';
-      return document.getElementById('javaTpl').textContent.trim().replace('__PKG__', () => cfg.packageId).replace('__WINDOW__', () => win) + '\n';
+      return document.getElementById('javaTpl').textContent.trim().replace('__PKG__', () => cfg.packageId).replace('__WINDOW__', () => win).replace('__THEME__', () => cfg.themeColor)
+        .replace('__MIXED__', () => cfg.cleartext ? 's.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);' : '') + '\n';
     }
 
     function generateBuildGradle(cfg) {
       return `plugins {
-    id 'com.android.application' version '8.5.2'
+    id 'com.android.application' version '8.13.0'
 }
 
 android {
     namespace '${cfg.packageId}'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "${cfg.packageId}"
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode ${cfg.versionCode}
-        versionName "${cfg.versionName}"
+        versionName "${gradleText(cfg.versionName)}"
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         debug {
             minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
         }
         release {
             minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
         }
     }
 
@@ -1314,7 +1387,7 @@ dependencies {
 `;
     }
 
-    // GitHub Actions workflow using setup-java@v4, setup-android@v3, and setup-gradle@v4 (gradle-version: '8.7')
+    // GitHub Actions workflow using setup-java@v4, setup-android@v3, and setup-gradle@v4 (gradle-version: '8.13')
     // Runs `gradle assembleDebug` directly without needing a binary gradle-wrapper.jar in the repo!
     function generateGitHubActionsWorkflow(cfg) {
       return `name: Build Signed Android APK
@@ -1327,9 +1400,20 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: \${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: \${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: \${{ secrets.KEY_PASSWORD }}
     steps:
       - name: Checkout App Source
         uses: actions/checkout@v4
+
+      - name: Prepare signing key
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -1337,30 +1421,43 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK 34
+      - name: Set up Android SDK 36
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-34 build-tools;34.0.0'
+          packages: 'platforms;android-36 build-tools;36.0.0'
 
-      - name: Set up Gradle 8.7
+      - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
           wrapper-validation-enabled: false
 
       - name: Build Signed Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          if [ -n "$KEYSTORE_FILE" ]; then T=release; gradle assembleRelease --no-daemon --stacktrace; else T=debug; gradle assembleDebug --no-daemon --stacktrace; fi
+          echo "APK=app/build/outputs/apk/$T/app-$T.apk" >> "$GITHUB_ENV"
 
       - name: Copy & Rename APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
+          cp "$APK" "dist/${cfg.safeSlug}-v${cfg.versionName}-signed.apk"
 
       - name: Upload Installable Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: signed-android-apk
           path: dist/${cfg.safeSlug}-v${cfg.versionName}-signed.apk
+
+      - name: Build Signed Release AAB
+        if: env.KEYSTORE_BASE64 != ''
+        run: gradle bundleRelease --no-daemon
+
+      - name: Upload Signed AAB
+        if: env.KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-android-aab
+          path: app/build/outputs/bundle/release/app-release.aab
 `;
     }
 
@@ -1401,7 +1498,7 @@ android.nonTransitiveRClass=true
         isBinary: false,
         content: `distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
-distributionUrl=https\\://services.gradle.org/distributions/gradle-8.7-bin.zip
+distributionUrl=https\\://services.gradle.org/distributions/gradle-8.13-bin.zip
 networkTimeout=10000
 validateDistributionUrl=true
 zipStoreBase=GRADLE_USER_HOME
@@ -1424,7 +1521,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "${cfg.appName.replace(/"/g, '')}"
+rootProject.name = "${gradleText(cfg.appName)}"
 include ':app'
 `
       };
@@ -1434,11 +1531,24 @@ include ':app'
         files[`app/src/main/res/${dpiFolder}/ic_launcher.png`] = { content: png.bytes, base64: png.base64, isBinary: true };
       }
 
+      const art = await generatePngBytesAtSize(288);
+      const res = 'app/src/main/res/';
+      const xml = text => ({ content: text, isBinary: false });
+      files[res + 'drawable-xxhdpi/splash_icon.png'] = { content: art.bytes, base64: art.base64, isBinary: true };
+      files[res + 'values/colors.xml'] = xml(`<resources><color name="brand">${cfg.themeColor}</color></resources>\n`);
+      files[res + 'mipmap-anydpi-v26/ic_launcher.xml'] = xml('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground><inset android:drawable="@drawable/splash_icon" android:inset="21%"/></foreground></adaptive-icon>\n');
+      files[res + 'drawable/splash.xml'] = xml('<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/brand"/><item><bitmap android:gravity="center" android:src="@drawable/splash_icon"/></item></layer-list>\n');
+      const full = cfg.fullscreen ? '<item name="android:windowFullscreen">true</item>' : '';
+      const launch = extra => xml(`<resources><style name="LaunchTheme" parent="@style/AppTheme"><item name="android:windowBackground">@drawable/splash</item>${extra}</style></resources>\n`);
+      files[res + 'values/launch.xml'] = launch('');
+      files[res + 'values-v31/launch.xml'] = launch('<item name="android:windowSplashScreenBackground">@color/brand</item>');
+      files[res + 'values/styles.xml'].content = files[res + 'values/styles.xml'].content.replace('</style>', () => full + '</style>');
+
       if (state.uploadedZipFiles) {
         for (const [relPath, bytes] of Object.entries(state.uploadedZipFiles)) {
           let binaryStr = '';
-          for (let i = 0; i < bytes.length; i++) binaryStr += String.fromCharCode(bytes[i]);
-          files[`app/src/main/assets/www/${relPath}`] = { content: bytes, base64: btoa(binaryStr), isBinary: true };
+          binaryStr = await toBase64(bytes);
+          files[`app/src/main/assets/www/${relPath}`] = { content: bytes, base64: binaryStr, isBinary: true };
         }
       }
 
@@ -1487,6 +1597,11 @@ Generated by **HTML2APK Studio v2.0**.
 2. Open the **Actions** tab in your GitHub repository.
 3. Click the **Build Signed Android APK** workflow run and download \`signed-android-apk\` at the bottom!
 
+## Google Play bundle (.aab)
+1. Create a key once and keep it safe: \`keytool -genkeypair -v -keystore release.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000\`
+2. In the repo, open **Settings > Secrets and variables > Actions** and add \`KEYSTORE_BASE64\` (output of \`base64 -w0 release.jks\`), \`KEYSTORE_PASSWORD\`, \`KEY_ALIAS\`, \`KEY_PASSWORD\`.
+3. Run the workflow and download \`signed-android-aab\` from the run page.
+
 ## Option 2: Local Build via Android Studio or CLI
 - **Android Studio:** Open this folder in Android Studio and select **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 - **Terminal (macOS/Linux):** Run \`chmod +x build-apk.sh && ./build-apk.sh\`.
@@ -1495,6 +1610,7 @@ Generated by **HTML2APK Studio v2.0**.
       };
 
       const mf = files['app/src/main/AndroidManifest.xml'];
+      mf.content = mf.content.replace(/\s+package="[^"]*"/, '');
       mf.content = mf.content.replace('<application', () => (mf.content.includes('WRITE_EXTERNAL_STORAGE') ? '' : '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    ') + '<application')
         .replace('</application>', () => '    <provider android:name="androidx.core.content.FileProvider" android:authorities="' + cfg.packageId + '.files" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths" />\n        </provider>\n    </application>');
       files['app/src/main/res/xml/paths.xml'] = { content: '<paths><cache-path name="shared" path="shared/" /></paths>\n', isBinary: false };
@@ -1519,6 +1635,9 @@ Generated by **HTML2APK Studio v2.0**.
         else item.content = f.content;
         tree.push(item);
       }
+      const old = await api('trees/' + base + '?recursive=1');
+      const keep = new Set(tree.map(t => t.path));
+      for (const t of old.tree) if (t.type === 'blob' && t.path.startsWith('app/src/main/assets/www/') && !keep.has(t.path)) tree.push({ path: t.path, mode: t.mode, type: 'blob', sha: null });
       const made = await api('trees', 'POST', { base_tree: base, tree });
       const commit = await api('commits', 'POST', { message: 'HTML2APK Studio build', tree: made.sha, parents: [head] });
       await api('refs/heads/' + branch, 'PATCH', { sha: commit.sha });
@@ -1602,16 +1721,56 @@ Generated by **HTML2APK Studio v2.0**.
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
+    let buildAbort = null;
+    const sleep = ms => new Promise((ok, no) => {
+      const signal = buildAbort && buildAbort.signal, stop = () => { clearTimeout(t); no(new Error('Build cancelled.')); };
+      const t = setTimeout(() => { if (signal) signal.removeEventListener('abort', stop); ok(); }, ms);
+      if (signal) signal.aborted ? stop() : signal.addEventListener('abort', stop);
+    });
+
+    // Stops the GitHub run too. A run can take a few seconds to appear, so look more than once.
+    async function cancelRemoteRuns(repo, headers, sha, since) {
+      for (let n = 0; n < 5; n++) {
+        const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=10`, { headers, cache: 'no-store' });
+        if (!r.ok) throw new Error('GitHub returned ' + r.status);
+        const runs = ((await r.json()).workflow_runs || []).filter(x => x.status !== 'completed' && (sha ? x.head_sha === sha : Date.parse(x.created_at) >= since));
+        if (runs.length) {
+          for (const x of runs) {
+            const c = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${x.id}/cancel`, { method: 'POST', headers });
+            if (!c.ok) throw new Error('GitHub returned ' + c.status);
+          }
+          return runs.length;
+        }
+        await new Promise(done => setTimeout(done, 3000));
+      }
+      return 0;
+    }
+
+    function bumpVersion(cfg) {
+      if (!document.getElementById('cfgAutoInc').checked) return;
+      el.cfgVersionCode.value = cfg.versionCode + 1;
+      el.cfgVersionCode.dispatchEvent(new Event('input', { bubbles: true }));
+      el.cfgVersionCode.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
     async function ghFetch(url, opts) {
+      if (buildAbort) opts = Object.assign({}, opts, { signal: buildAbort.signal });
       for (let n = 0; ; n++) {
         try {
           const r = await fetch(url, opts);
           if (r.status === 401 || r.status === 403) appendConsoleLine('GitHub refused the request (' + r.status + '). Check the token has the repo and workflow scopes, or wait if rate limited.', 'text-red-400');
+          const after = +r.headers.get('retry-after') || (r.headers.get('x-ratelimit-remaining') === '0' ? +r.headers.get('x-ratelimit-reset') - Date.now() / 1000 : 0);
+          if ((r.status === 403 || r.status === 429) && after > 0 && after <= 120 && n < 3) {
+            appendConsoleLine('Rate limited. Retrying in ' + Math.ceil(after) + 's.');
+            await sleep(after * 1000);
+            continue;
+          }
           if (r.status < 500 || n >= 3) return r;
         } catch (e) {
+          if (buildAbort && buildAbort.signal.aborted) throw new Error('Build cancelled.');
           if (n >= 3) throw new Error('Network error. Check your internet connection.');
         }
-        await new Promise(done => setTimeout(done, 1000 * Math.pow(2, n)));
+        await sleep(1000 * Math.pow(2, n));
       }
     }
 
@@ -1646,6 +1805,19 @@ Generated by **HTML2APK Studio v2.0**.
 
       state.isBuilding = true;
       el.btnCloudBuild.disabled = true;
+      buildAbort = window.AbortController ? new AbortController() : null;
+      let buildSha = null;
+      const since = Date.now() - 60000, cancelBtn = document.getElementById('btnCancelBuild');
+      cancelBtn.hidden = !buildAbort;
+      cancelBtn.onclick = () => {
+        cancelBtn.hidden = true;
+        buildAbort.abort();
+        appendConsoleLine('Cancelling the GitHub run...', 'text-amber-400');
+        const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
+        cancelRemoteRuns(repo, headers, buildSha, since)
+          .then(n => appendConsoleLine(n ? 'GitHub run cancelled.' : 'No running GitHub build found. Check the Actions tab.', 'text-amber-400'))
+          .catch(e => appendConsoleLine('Could not cancel on GitHub (' + e.message + '). Cancel it in the Actions tab.', 'text-red-400'));
+      };
       el.cloudApkReadyBanner.classList.add('hidden');
       el.buildConsole.innerHTML = '';
       el.buildProgressBar.style.width = '5%';
@@ -1675,7 +1847,7 @@ Generated by **HTML2APK Studio v2.0**.
 
         let headSha = null;
         try {
-          headSha = await pushAsOneCommit(repo, defaultBranch, headers, entries);
+          headSha = buildSha = await pushAsOneCommit(repo, defaultBranch, headers, entries);
         } catch (e) {
           appendConsoleLine('Single-commit push unavailable (' + e.message + '). Uploading files one by one.', 'text-amber-400');
         // Push files sequentially via GitHub Contents API (works even on brand-new empty repositories!)
@@ -1714,12 +1886,12 @@ Generated by **HTML2APK Studio v2.0**.
         }
 
         appendConsoleLine(`Pushed ${entries.length} project files to <span class="text-emerald-400">${repo}@${defaultBranch}</span>.`);
-        appendConsoleLine(`Waiting for GitHub Actions Android SDK runner (<span class="text-sky-400">Gradle 8.7 + SDK 34</span>) to compile APK...`);
+        appendConsoleLine(`Waiting for GitHub Actions Android SDK runner (<span class="text-sky-400">Gradle 8.13 + SDK 36</span>) to compile APK...`);
 
         // Poll GitHub Actions workflow runs
         let completedRun = null;
         const startTime = Date.now();
-        await new Promise(r => setTimeout(r, 3500));
+        await sleep(3500);
 
         for (let attempt = 1; attempt <= 45; attempt++) {
           const runsRes = await ghFetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=5`, { headers });
@@ -1783,7 +1955,7 @@ Generated by **HTML2APK Studio v2.0**.
               }
             }
           }
-          await new Promise(r => setTimeout(r, 4000));
+          await sleep(Math.min(4000 * Math.pow(1.15, attempt), 20000));
         }
 
         if (!completedRun) {
@@ -1794,6 +1966,10 @@ Generated by **HTML2APK Studio v2.0**.
         const artifactsRes = await ghFetch(`https://api.github.com/repos/${repo}/actions/runs/${completedRun.id}/artifacts`, { headers });
         const artifactsData = await artifactsRes.json();
         const apkArtifact = (artifactsData.artifacts || []).find(a => a.name === 'signed-android-apk');
+
+        appendConsoleLine((artifactsData.artifacts || []).some(a => a.name === 'signed-android-aab')
+          ? 'Signed .aab ready: download signed-android-aab from the GitHub Actions run page.'
+          : 'No .aab built. Add the keystore secrets (see README) to get one.');
 
         if (!apkArtifact) {
           throw new Error('Signed APK artifact not found in workflow outputs.');
@@ -1827,15 +2003,23 @@ Generated by **HTML2APK Studio v2.0**.
         el.cloudApkReadyBanner.classList.remove('hidden');
 
         triggerDownload(realApkBlob, finalApkName);
+        bumpVersion(cfg);
         showToast(`Downloaded installable ${finalApkName}!`);
       } catch (err) {
+        if (buildAbort && buildAbort.signal.aborted) {
+          setBuildStatus('Cancelled', 'idle');
+          el.buildProgressBar.style.width = '0%';
+        } else {
         console.error(err);
         setBuildStatus('Build Failed', 'error');
         appendConsoleLine(`✖ ${err.message}`, 'text-red-400');
         showToast(err.message, 'error');
+        }
       } finally {
         state.isBuilding = false;
         el.btnCloudBuild.disabled = false;
+        buildAbort = null;
+        cancelBtn.hidden = true;
       }
     });
 
@@ -1861,6 +2045,7 @@ Generated by **HTML2APK Studio v2.0**.
       setBuildStatus('GitHub Repo ZIP Ready', 'success');
       appendConsoleLine(`<span class="text-emerald-400 font-semibold">✔ Exported ${filename}</span> — Upload to any GitHub repo to auto-compile a signed APK in Actions.`);
       triggerDownload(blob, filename);
+      bumpVersion(cfg);
       showToast(`Downloaded ${filename}`);
     });
 
@@ -1888,6 +2073,7 @@ Generated by **HTML2APK Studio v2.0**.
       setBuildStatus('Gradle Project Ready', 'success');
       appendConsoleLine(`<span class="text-emerald-400 font-semibold">✔ Exported ${filename}</span> (${(blob.size / 1024).toFixed(1)} KB) with multi-DPI icons &amp; build-apk.sh.`);
       triggerDownload(blob, filename);
+      bumpVersion(cfg);
       showToast(`Downloaded ${filename}`);
     });
 
@@ -1920,8 +2106,8 @@ Generated by **HTML2APK Studio v2.0**.
         ]
       };
 
-      const serviceWorkerCode = `const CACHE_NAME = '${cfg.safeSlug}-v${cfg.versionName}';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+      const serviceWorkerCode = `const CACHE_NAME = '${cfg.safeSlug}-${Date.now()}';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'].concat(${JSON.stringify(Object.keys(state.uploadedZipFiles || {}).map(encodeURI))});
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
@@ -1955,6 +2141,7 @@ self.addEventListener('fetch', (e) => {
       zip.file('index.html', enhancedHtml);
       zip.file('manifest.json', JSON.stringify(webManifest, null, 2));
       zip.file('sw.js', serviceWorkerCode);
+      for (const [n, d] of Object.entries(state.uploadedZipFiles || {})) if (!zip.file(n)) zip.file(n, d);
       zip.file('icon-192.png', icon192.bytes);
       zip.file('icon-512.png', icon512.bytes);
 
@@ -1995,6 +2182,7 @@ self.addEventListener('fetch', (e) => {
   <meta name="apple-mobile-web-app-capable" content="yes" />
 </head>`;
 
+      cfg.html = inlineAssets(cfg.html);
       const standaloneHtml = cfg.html.includes('</head>')
         ? cfg.html.replace('</head>', injection)
         : `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">${injection}<body>${cfg.html}</body></html>`;
@@ -2032,6 +2220,61 @@ self.addEventListener('fetch', (e) => {
       updateLivePreview(true);
     });
   </script>
+<script>
+function xmlText(v){return String(v).replace(/\\/g,'\\\\').replace(/^([@?])/,'\\$1').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function gradleText(v){return String(v).replace(/[\\"$]/g,'\\$&').replace(/[\r\n]+/g,' ')}
+function inWorker(body,data,lib){return new Promise((ok,no)=>{const src=(lib||'')+';onmessage=async e=>{try{postMessage({v:await('+body+')(e.data)})}catch(x){postMessage({e:String(x)})}}';
+const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(url),end=()=>{w.terminate();URL.revokeObjectURL(url)};
+w.onmessage=m=>{end();m.data.e?no(new Error(m.data.e)):ok(m.data.v)};w.onerror=x=>{end();no(x)};w.postMessage(data)})}
+const B64='b=>{let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}';
+async function toBase64(b){try{return await inWorker(B64,b)}catch(e){return (0,eval)('('+B64+')')(b)}}
+async function unzipFile(file){
+  const lib=[].find.call(document.scripts,x=>x.textContent.indexOf('!function(e){if("object"==typeof exports')>-1);
+  try{const all=await inWorker('async f=>{const z=await JSZip.loadAsync(f),o={};for(const n in z.files)if(!z.files[n].dir)o[n]=await z.files[n].async("uint8array");return o}',file,'var window=self;'+lib.textContent);
+    const files={};for(const n in all)files[n]={dir:false,async:async t=>t==='string'?new TextDecoder().decode(all[n]):all[n]};return{files}}
+  catch(e){return JSZip.loadAsync(file)}}
+const uriCache=new WeakMap();
+function inlineAssets(html){
+  const files=state.uploadedZipFiles||{},types={css:'text/css',js:'text/javascript',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',woff:'font/woff',woff2:'font/woff2',mp3:'audio/mpeg',mp4:'video/mp4',json:'application/json'};
+  const names=Object.keys(files).sort((a,b)=>/\.css$/i.test(a)-/\.css$/i.test(b)),done={};
+  const swap=(text,dir)=>Object.keys(done).reduce((t,n)=>{const rel=dir&&n.indexOf(dir)===0?n.slice(dir.length):(dir?'../'.repeat(dir.split('/').length-1):'')+n;
+    const esc=rel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp('(["\'(])(?:\\./|/)?'+esc+'(?=["\')?#])','g'),(m,q)=>q+done[n])},text);
+  for(const n of names){const ext=n.split('.').pop().toLowerCase();let bytes=files[n];
+    if(ext==='css')bytes=new TextEncoder().encode(swap(new TextDecoder().decode(bytes),n.slice(0,n.lastIndexOf('/')+1)));
+    if(ext!=='css'&&uriCache.has(bytes)){done[n]=uriCache.get(bytes);continue}
+    let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+    done[n]='data:'+(types[ext]||'application/octet-stream')+';base64,'+btoa(s);if(ext!=='css')uriCache.set(files[n],done[n])}
+  const base=html.match(/^<base href="([^"]*)">/);
+  return base?swap(html.slice(base[0].length),decodeURI(base[1])):swap(html,'')}
+function showEntryPicker(current,html){
+  const files=state.uploadedZipFiles,pages=Object.keys(files).filter(n=>/\.html?$/i.test(n));
+  const pick=document.getElementById('tEntry');document.getElementById('tEntryBox').hidden=!pages.length;pick.innerHTML='';
+  [current].concat(pages).forEach(n=>pick.add(new Option(n,n)));
+  pick.onchange=()=>{const n=pick.value,dir=n.slice(0,n.lastIndexOf('/')+1);let t=n===current?html:new TextDecoder().decode(files[n]);
+    if(dir&&n!==current)t='<base href="'+encodeURI(dir)+'">'+t;
+    state.htmlContent=t;el.htmlEditor.value=t;updateLivePreview(true)}}
+document.addEventListener('DOMContentLoaded',()=>{
+  const $=id=>document.getElementById(id);
+  const copy=text=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();showToast(ok?'Copied':'Copy failed',ok?'success':'error')};
+  const cfgCopy=fn=>()=>{const c=getValidatedConfig();if(c)copy(fn(c))};
+  $('tMan').onclick=cfgCopy(generateAndroidManifestXML);$('tJava').onclick=cfgCopy(generateMainActivityJava);
+  const KEY='h2a-project',fields=[...document.querySelectorAll('[id^="cfg"],#ghRepo')];let resetting=false,timer;
+  const save=()=>{if(resetting)return;const v={};fields.forEach(f=>v[f.id]=f.type==='checkbox'?f.checked:f.value);
+    try{localStorage.setItem(KEY,JSON.stringify({v,icon:state.customIconDataUrl}))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({v}))}catch(x){}}};
+  try{const p=JSON.parse(localStorage.getItem(KEY));if(p){fields.forEach(f=>{if(f.id in p.v)f[f.type==='checkbox'?'checked':'value']=p.v[f.id]});
+    if(p.icon)state.customIconDataUrl=p.icon;syncConfigUI();renderLauncherIcon()}}catch(e){}
+  ['input','change','click'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(timer);timer=setTimeout(save,300)}));
+  $('tReset').onclick=()=>{if(!confirm('Replace your page and settings with the sample?'))return;resetting=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+  $('tTest').onclick=()=>{const box=document.createElement('div');box.id='tRun';box.innerHTML='<button>Close test</button><iframe sandbox="allow-scripts allow-forms allow-modals"></iframe>';
+    box.firstChild.onclick=()=>box.remove();box.lastChild.srcdoc=inlineAssets(state.htmlContent);document.body.appendChild(box)};
+  if(window.AndroidBridge&&AndroidBridge.shareLast){const b=$('tShare');b.onclick=()=>AndroidBridge.shareLast();
+    new MutationObserver(()=>{b.hidden=el.cloudApkReadyBanner.classList.contains('hidden')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}
+  try{const d=localStorage.getItem('h2a-theme');if(d)document.documentElement.classList.toggle('dark',d==='dark')}catch(e){}
+  $('btnTheme').addEventListener('click',()=>setTimeout(()=>{try{localStorage.setItem('h2a-theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}));
+  const draw=generatePngBytesAtSize,cache={};
+  generatePngBytesAtSize=async px=>{const key=px+JSON.stringify([].map.call(document.querySelectorAll('[id^="cfg"]'),x=>x.type==='checkbox'?x.checked:x.value))+state.customIconDataUrl;return cache[key]||(cache[key]=await draw(px))}
+});
+</script>
 <script type="text/plain" id="javaTpl">
 package __PKG__;
 
@@ -2078,12 +2321,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
+        setTheme(R.style.AppTheme);
         super.onCreate(state);
         __WINDOW__
         web = new WebView(this);
-        web.setFitsSystemWindows(true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        __MIXED__
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
@@ -2120,7 +2364,13 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
-                try { startActivityForResult(p.createIntent(), CHOOSER); }
+                try {
+                    // createIntent() breaks on extensions such as ".zip", so fall back to any file.
+                    Intent pick = p.createIntent();
+                    String[] types = p.getAcceptTypes();
+                    if (types.length != 1 || !types[0].contains("/")) pick.setType("*/*");
+                    startActivityForResult(pick, CHOOSER);
+                }
                 catch (Exception e) { chooser = null; return false; }
                 return true;
             }
@@ -2137,7 +2387,33 @@ public class MainActivity extends Activity {
                     Manifest.permission.ACCESS_COARSE_LOCATION}, GEO);
             }
         });
-        setContentView(web);
+        final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        final int theme = Color.parseColor("__THEME__");
+        root.setBackgroundColor(theme);
+        root.addView(web);
+        setContentView(root);
+        // Android 15+ draws edge to edge: keep the page clear of bars, cutouts and the keyboard.
+        if (Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, in) -> {
+                android.graphics.Insets b = in.getInsets(android.view.WindowInsets.Type.systemBars()
+                    | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+            int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            double lum = .299 * Color.red(theme) + .587 * Color.green(theme) + .114 * Color.blue(theme);
+            getWindow().getDecorView().post(() -> {
+                android.view.WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) c.setSystemBarsAppearance(lum > 150 ? light : 0, light);
+            });
+        }
+        // Android 16 no longer calls onBackPressed() for apps targeting API 36.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                () -> { if (web.canGoBack()) web.goBack(); else finish(); });
+        }
         web.loadUrl("https://" + HOST + "/assets/www/index.html");
     }
 
@@ -2148,6 +2424,8 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void exitApp() { runOnUiThread(() -> finishAndRemoveTask()); }
         @JavascriptInterface
         public synchronized void begin(String name) {
             try {
