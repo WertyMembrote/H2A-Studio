@@ -365,7 +365,7 @@ button{box-shadow:none!important;transform:none!important}
                   class="w-full px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-medium focus:outline-none focus:border-emerald-500" />
               </div>
               <div>
-                <label for="cfgIconShape" class="block text-[11px] text-zinc-500 mb-1">Icon Mask Shape</label>
+                <label for="cfgIconShape" class="block text-[11px] text-zinc-500 mb-1">Preview Mask Shape</label>
                 <select id="cfgIconShape"
                   class="w-full px-3 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs focus:outline-none focus:border-emerald-500">
                   <option value="squircle">Android Squircle</option>
@@ -866,13 +866,24 @@ button{box-shadow:none!important;transform:none!important}
       }, 3400);
     }
 
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      const iw = img.naturalWidth || img.width || w;
+      const ih = img.naturalHeight || img.height || h;
+      const scale = Math.max(w / iw, h / ih);
+      const sw = w / scale;
+      const sh = h / scale;
+      const sx = (iw - sw) / 2;
+      const sy = (ih - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
     // Draw icon onto any target canvas size (48, 72, 96, 144, 192, 512)
-    function drawIconToCanvas(canvas, customImage = null) {
+    function drawIconToCanvas(canvas, customImage = null, forceFullBleed = false, safeScale = 1) {
       const ctx = canvas.getContext('2d');
       const size = canvas.width;
       ctx.clearRect(0, 0, size, size);
 
-      const shape = el.cfgIconShape.value;
+      const shape = forceFullBleed ? 'square' : el.cfgIconShape.value;
       ctx.save();
       ctx.beginPath();
       if (shape === 'circle') {
@@ -886,7 +897,7 @@ button{box-shadow:none!important;transform:none!important}
       ctx.clip();
 
       if (customImage) {
-        ctx.drawImage(customImage, 0, 0, size, size);
+        drawCoverImage(ctx, customImage, 0, 0, size, size);
         ctx.restore();
         return;
       }
@@ -899,11 +910,12 @@ button{box-shadow:none!important;transform:none!important}
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
 
+      const scaled = size * safeScale;
       // Subtle inner ring
       ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = Math.max(2, size * 0.03);
+      ctx.lineWidth = Math.max(2, scaled * 0.03);
       ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+      ctx.arc(size / 2, size / 2, scaled * 0.36, 0, Math.PI * 2);
       ctx.stroke();
 
       // Badge text or App Name initials
@@ -916,10 +928,10 @@ button{box-shadow:none!important;transform:none!important}
         .join('') || 'A';
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `bold ${Math.round(size * 0.36)}px Inter, sans-serif`;
+      ctx.font = `bold ${Math.round(scaled * 0.36)}px Inter, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, size / 2, size / 2 + size * 0.02);
+      ctx.fillText(label, size / 2, size / 2 + scaled * 0.02);
       ctx.restore();
     }
 
@@ -937,8 +949,19 @@ button{box-shadow:none!important;transform:none!important}
       }
     }
 
+    function canvasToPngPayload(canvas) {
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return { bytes, base64, dataUrl };
+    }
+
     // Export genuine PNG byte arrays at specific resolutions (48, 72, 96, 144, 192, 512)
-    async function generatePngBytesAtSize(pxSize) {
+    async function generatePngBytesAtSize(pxSize, forceFullBleed = false) {
       const offscreen = document.createElement('canvas');
       offscreen.width = pxSize;
       offscreen.height = pxSize;
@@ -947,23 +970,79 @@ button{box-shadow:none!important;transform:none!important}
         await new Promise((resolve) => {
           const img = new Image();
           img.onload = () => {
-            drawIconToCanvas(offscreen, img);
+            drawIconToCanvas(offscreen, img, forceFullBleed);
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = state.customIconDataUrl;
+        });
+      } else {
+        drawIconToCanvas(offscreen, null, forceFullBleed);
+      }
+
+      return canvasToPngPayload(offscreen);
+    }
+
+    // Full-bleed 108dp adaptive icon foreground (432x432 at xxxhdpi).
+    // Fills the entire layer without inset or rounded clipping so launchers never add a border.
+    async function generateAdaptiveForegroundBytes(pxSize = 432) {
+      const offscreen = document.createElement('canvas');
+      offscreen.width = pxSize;
+      offscreen.height = pxSize;
+      const ctx = offscreen.getContext('2d');
+
+      if (state.customIconDataUrl) {
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            // Keep artwork filling Android's 72dp visible mask (+1.5dp safety overlap) and mirror-pad the hidden 18dp bleed zone.
+            const pad = Math.floor(pxSize * 0.16);
+            const inner = pxSize - pad * 2;
+            const tile = document.createElement('canvas');
+            tile.width = inner;
+            tile.height = inner;
+            drawCoverImage(tile.getContext('2d'), img, 0, 0, inner, inner);
+
+            const mid = document.createElement('canvas');
+            mid.width = pxSize;
+            mid.height = pxSize;
+            const mctx = mid.getContext('2d');
+            mctx.drawImage(tile, pad, pad, inner, inner);
+            mctx.save();
+            mctx.translate(pad, pad);
+            mctx.scale(-1, 1);
+            mctx.drawImage(tile, 0, 0, pad, inner, 0, 0, pad, inner);
+            mctx.restore();
+            mctx.save();
+            mctx.translate(pad + inner, pad);
+            mctx.scale(-1, 1);
+            mctx.drawImage(tile, inner - pad, 0, pad, inner, -pad, 0, pad, inner);
+            mctx.restore();
+
+            ctx.drawImage(mid, 0, 0);
+            ctx.save();
+            ctx.translate(0, pad);
+            ctx.scale(1, -1);
+            ctx.drawImage(mid, 0, pad, pxSize, pad, 0, 0, pxSize, pad);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(0, pad + inner);
+            ctx.scale(1, -1);
+            ctx.drawImage(mid, 0, inner, pxSize, pad, 0, -pad, pxSize, pad);
+            ctx.restore();
+            resolve();
+          };
+          img.onerror = () => {
+            drawIconToCanvas(offscreen, null, true, 72 / 108);
             resolve();
           };
           img.src = state.customIconDataUrl;
         });
       } else {
-        drawIconToCanvas(offscreen, null);
+        drawIconToCanvas(offscreen, null, true, 72 / 108);
       }
 
-      const dataUrl = offscreen.toDataURL('image/png');
-      const base64 = dataUrl.split(',')[1];
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return { bytes, base64, dataUrl };
+      return canvasToPngPayload(offscreen);
     }
 
     // Update Live Android Device Iframe
@@ -1527,16 +1606,18 @@ include ':app'
       };
 
       for (const [dpiFolder, px] of Object.entries(dpiSizes)) {
-        const png = await generatePngBytesAtSize(px);
+        const png = await generatePngBytesAtSize(px, true);
         files[`app/src/main/res/${dpiFolder}/ic_launcher.png`] = { content: png.bytes, base64: png.base64, isBinary: true };
       }
 
       const art = await generatePngBytesAtSize(288);
+      const fg = await generateAdaptiveForegroundBytes(432);
       const res = 'app/src/main/res/';
       const xml = text => ({ content: text, isBinary: false });
       files[res + 'drawable-xxhdpi/splash_icon.png'] = { content: art.bytes, base64: art.base64, isBinary: true };
+      files[res + 'drawable-xxxhdpi/ic_launcher_foreground.png'] = { content: fg.bytes, base64: fg.base64, isBinary: true };
       files[res + 'values/colors.xml'] = xml(`<resources><color name="brand">${cfg.themeColor}</color></resources>\n`);
-      files[res + 'mipmap-anydpi-v26/ic_launcher.xml'] = xml('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground><inset android:drawable="@drawable/splash_icon" android:inset="21%"/></foreground></adaptive-icon>\n');
+      files[res + 'mipmap-anydpi-v26/ic_launcher.xml'] = xml('<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/brand"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>\n');
       files[res + 'drawable/splash.xml'] = xml('<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/brand"/><item><bitmap android:gravity="center" android:src="@drawable/splash_icon"/></item></layer-list>\n');
       const full = cfg.fullscreen ? '<item name="android:windowFullscreen">true</item>' : '';
       const launch = extra => xml(`<resources><style name="LaunchTheme" parent="@style/AppTheme"><item name="android:windowBackground">@drawable/splash</item>${extra}</style></resources>\n`);
@@ -2089,8 +2170,8 @@ Generated by **HTML2APK Studio v2.0**.
       el.buildProgressBar.style.width = '45%';
       appendConsoleLine(`Generating PWA Web Manifest, Service Worker &amp; 192px/512px PNG icons...`);
 
-      const icon192 = await generatePngBytesAtSize(192);
-      const icon512 = await generatePngBytesAtSize(512);
+      const icon192 = await generatePngBytesAtSize(192, true);
+      const icon512 = await generatePngBytesAtSize(512, true);
 
       const webManifest = {
         name: cfg.appName,
@@ -2164,7 +2245,7 @@ self.addEventListener('fetch', (e) => {
       const cfg = getValidatedConfig();
       if (!cfg) return;
 
-      const icon192 = await generatePngBytesAtSize(192);
+      const icon192 = await generatePngBytesAtSize(192, true);
       const inlineManifest = {
         name: cfg.appName,
         short_name: cfg.appName.slice(0, 14),
@@ -2272,7 +2353,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{const d=localStorage.getItem('h2a-theme');if(d)document.documentElement.classList.toggle('dark',d==='dark')}catch(e){}
   $('btnTheme').addEventListener('click',()=>setTimeout(()=>{try{localStorage.setItem('h2a-theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}));
   const draw=generatePngBytesAtSize,cache={};
-  generatePngBytesAtSize=async px=>{const key=px+JSON.stringify([].map.call(document.querySelectorAll('[id^="cfg"]'),x=>x.type==='checkbox'?x.checked:x.value))+state.customIconDataUrl;return cache[key]||(cache[key]=await draw(px))}
+  generatePngBytesAtSize=async (px,fullBleed=false)=>{const key=px+'|'+fullBleed+'|'+JSON.stringify([].map.call(document.querySelectorAll('[id^="cfg"]'),x=>x.type==='checkbox'?x.checked:x.value))+state.customIconDataUrl;return cache[key]||(cache[key]=await draw(px,fullBleed))}
 });
 </script>
 <script type="text/plain" id="javaTpl">
